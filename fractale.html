@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometria Fractală — Fizică Clasa a XI-a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── GLOBALS ── */
+:root{
+  --bg:#08080f;--bg2:#0d0d1a;--bg3:#141427;
+  --cyan:#00e5cc;--gold:#f5c518;--orange:#ff7043;
+  --text:#e8e4f0;--muted:#7a7a99;
+  --border:rgba(0,229,204,.15);--card:rgba(255,255,255,.03);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;line-height:1.8;overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,15,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;}
+.nav-logo{font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--cyan);letter-spacing:.15em;}
+.nav-links{display:flex;gap:1.6rem;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.06em;transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.nav-links .pg-link{color:#ff4da6;}
+.nav-links .pg-link:hover{color:#ff80b5;}
+@media(max-width:700px){.nav-links{display:none;}}
+
+/* ── HERO ── */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:58px;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;}
+.hero-content{position:relative;z-index:1;text-align:center;padding:2rem;max-width:820px;}
+.hero-tag{font-family:'IBM Plex Mono',monospace;font-size:.74rem;color:var(--cyan);letter-spacing:.22em;text-transform:uppercase;margin-bottom:1.4rem;opacity:0;animation:fadeUp .8s .3s forwards;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,7.5vw,5.8rem);font-weight:900;line-height:1.05;margin-bottom:1.4rem;opacity:0;animation:fadeUp .8s .5s forwards;}
+h1 em{color:var(--cyan);font-style:italic;}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 auto 2.5rem;opacity:0;animation:fadeUp .8s .7s forwards;}
+.hero-cta{display:inline-flex;gap:1rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .8s .9s forwards;}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:.82rem;letter-spacing:.08em;padding:.7rem 1.8rem;border-radius:2px;cursor:pointer;text-decoration:none;transition:all .2s;border:none;}
+.btn-primary{background:var(--cyan);color:var(--bg);font-weight:500;}
+.btn-primary:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,229,204,.35);}
+.btn-outline{background:transparent;color:var(--cyan);border:1px solid var(--cyan);}
+.btn-outline:hover{background:rgba(0,229,204,.1);transform:translateY(-2px);}
+.btn-pink{background:transparent;color:#ff4da6;border:1px solid #ff4da6;}
+.btn-pink:hover{background:#ff2d78;color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,45,120,.4);}
+.btn-sm{padding:.32rem .8rem;font-size:.72rem;}
+
+/* ── LAYOUT ── */
+.sec{padding:6rem 2rem;max-width:1100px;margin:0 auto;}
+.sec-full{padding:6rem 2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.sec-inner{max-width:1100px;margin:0 auto;}
+.sec-tag{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:.22em;text-transform:uppercase;margin-bottom:.4rem;}
+h2{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4vw,2.9rem);font-weight:700;margin-bottom:1.4rem;line-height:1.2;}
+h3{font-family:'Playfair Display',serif;font-size:1.35rem;margin-bottom:.8rem;color:var(--gold);}
+p{margin-bottom:1.15rem;color:rgba(232,228,240,.87);}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);max-width:1100px;margin:0 auto;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.8rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:1.8rem;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+@media(max-width:720px){.grid-2,.grid-3,.two-col,.fractal-pair{grid-template-columns:1fr!important;}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1.8rem;transition:border-color .2s,transform .2s;}
+.card:hover{border-color:rgba(0,229,204,.4);transform:translateY(-4px);}
+.card-icon{font-size:1.9rem;margin-bottom:.9rem;}
+.hl{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--cyan);padding:1.4rem 1.8rem;margin:2rem 0;border-radius:0 4px 4px 0;}
+.hl p{margin:0;font-style:italic;}
+.hl-gold{border-left-color:var(--gold)!important;}
+.formula{font-family:'IBM Plex Mono',monospace;background:var(--bg3);border:1px solid var(--border);padding:1rem 1.5rem;border-radius:4px;margin:1.4rem 0;font-size:1.05rem;text-align:center;color:var(--gold);}
+.stat-stack{display:flex;flex-direction:column;gap:1rem;}
+.stat-box{text-align:center;padding:1.3rem;background:var(--card);border:1px solid var(--border);border-radius:4px;}
+.stat-num{font-family:'IBM Plex Mono',monospace;font-size:1.8rem;color:var(--cyan);display:block;margin-bottom:.2rem;}
+
+/* ── CLASSIC EXPLORER (mandelbrot section) ── */
+.explorer-bg{background:var(--bg2);}
+canvas{display:block;border-radius:4px;border:1px solid var(--border);}
+.canvas-wrap{position:relative;margin-top:1.8rem;}
+.canvas-overlay{position:absolute;top:.8rem;right:.8rem;background:rgba(8,8,15,.85);border:1px solid var(--border);border-radius:4px;padding:.42rem .72rem;font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:var(--cyan);pointer-events:none;}
+.controls{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.9rem;padding:.9rem 1.1rem;background:var(--card);border:1px solid var(--border);border-radius:4px;}
+.controls label{font-family:'IBM Plex Mono',monospace;font-size:.77rem;color:var(--muted);}
+.controls input[type=range]{-webkit-appearance:none;height:3px;background:rgba(0,229,204,.2);border-radius:2px;outline:none;cursor:pointer;width:100px;}
+.controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--cyan);border-radius:50%;cursor:pointer;}
+.controls select{font-family:'IBM Plex Mono',monospace;font-size:.77rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:.3rem .55rem;border-radius:2px;cursor:pointer;}
+.info-badge{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.5rem;}
+.info-badge span{color:var(--gold);}
+.hint{font-size:.82rem;color:var(--muted);margin-top:.4rem;font-family:'IBM Plex Mono',monospace;}
+#mandelbrot-canvas{width:100%;height:480px;cursor:crosshair;}
+.fractal-pair{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.8rem;}
+.fractal-box h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:.6rem;}
+#koch-canvas,#sierpinski-canvas{width:100%;height:300px;}
+
+/* ══════════════════════════════════════════
+   PLAYGROUND — vizual complet diferit
+══════════════════════════════════════════ */
+#playground{
+  background:linear-gradient(145deg,#130026 0%,#08001f 45%,#001535 100%);
+  border-color:rgba(255,45,120,.25);
+  padding:6rem 2rem;
+}
+#playground .sec-tag{color:#ff4da6;letter-spacing:.25em;}
+#playground h2{color:#fff;}
+#playground h2 em{color:#ff4da6;font-style:italic;}
+#playground > .sec-inner > p{color:rgba(230,210,255,.75);}
+
+/* Tab bar */
+.pg-tabs{display:flex;gap:.55rem;margin:2.2rem 0 0;flex-wrap:wrap;}
+.pg-tab{
+  font-family:'IBM Plex Mono',monospace;font-size:.83rem;letter-spacing:.04em;
+  padding:.7rem 1.6rem;border-radius:50px;cursor:pointer;border:2px solid;
+  transition:all .25s;display:flex;align-items:center;gap:.45rem;font-weight:500;
+}
+.pg-tab[data-t=julia]       {background:rgba(255,45,120,.1);color:#ff4da6;border-color:rgba(255,45,120,.35);}
+.pg-tab[data-t=julia].active {background:#ff2d78;color:#fff;border-color:#ff2d78;box-shadow:0 4px 24px rgba(255,45,120,.55);}
+.pg-tab[data-t=newton]       {background:rgba(0,200,255,.1);color:#00c8ff;border-color:rgba(0,200,255,.35);}
+.pg-tab[data-t=newton].active{background:#00b4ff;color:#020d20;border-color:#00b4ff;box-shadow:0 4px 24px rgba(0,180,255,.55);}
+.pg-tab[data-t=chaos]        {background:rgba(255,215,0,.1);color:#ffd700;border-color:rgba(255,215,0,.35);}
+.pg-tab[data-t=chaos].active {background:#ffd700;color:#1a0d00;border-color:#ffd700;box-shadow:0 4px 24px rgba(255,215,0,.5);}
+
+/* Tab content */
+.pg-content{display:none;padding-top:2rem;animation:fadeUp .4s both;}
+.pg-content.active{display:block;}
+
+/* Grid canvas + panel */
+.pg-grid{display:grid;grid-template-columns:3fr 2fr;gap:2rem;align-items:start;}
+@media(max-width:750px){.pg-grid{grid-template-columns:1fr;}}
+
+/* Canvases */
+#julia-canvas,#newton-canvas,#chaos-canvas{
+  width:100%;height:450px;border:none;border-radius:12px;
+}
+#julia-canvas {box-shadow:0 0 40px rgba(255,45,120,.5),0 0 80px rgba(255,45,120,.2);}
+#newton-canvas{box-shadow:0 0 40px rgba(0,180,255,.5),0 0 80px rgba(0,180,255,.2);cursor:crosshair;}
+#chaos-canvas {box-shadow:0 0 40px rgba(255,215,0,.35),0 0 80px rgba(255,215,0,.12);}
+
+/* Panel */
+.pg-panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:1.6rem;}
+
+/* Slider rows */
+.pg-slider-row{margin-bottom:1.4rem;}
+.pg-slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem;}
+.pg-lbl{font-family:'IBM Plex Mono',monospace;font-size:.73rem;color:rgba(220,200,255,.65);}
+.pg-val{font-family:'IBM Plex Mono',monospace;font-size:.85rem;font-weight:500;}
+.j-val{color:#ff4da6;}
+.n-val{color:#00c8ff;}
+.c-val{color:#ffd700;}
+.pg-range{-webkit-appearance:none;width:100%;height:4px;background:rgba(255,255,255,.1);border-radius:2px;outline:none;cursor:pointer;}
+.j-range::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:#ff2d78;border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(255,45,120,.9);}
+.n-range::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:#00b4ff;border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(0,180,255,.9);}
+.c-range::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:#ffd700;border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(255,215,0,.9);}
+
+/* Playground buttons */
+.pg-btn{
+  font-family:'IBM Plex Mono',monospace;font-size:.78rem;padding:.48rem 1.1rem;
+  border-radius:50px;cursor:pointer;border:2px solid;transition:all .2s;letter-spacing:.03em;
+}
+.j-btn{color:#ff4da6;border-color:rgba(255,45,120,.5);background:rgba(255,45,120,.1);}
+.j-btn:hover{background:#ff2d78;color:#fff;border-color:#ff2d78;box-shadow:0 4px 16px rgba(255,45,120,.45);}
+.n-btn{color:#00c8ff;border-color:rgba(0,200,255,.5);background:rgba(0,200,255,.1);}
+.n-btn:hover{background:#00b4ff;color:#000;border-color:#00b4ff;}
+.c-btn{color:#ffd700;border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.1);}
+.c-btn:hover{background:#ffd700;color:#1a0d00;border-color:#ffd700;box-shadow:0 4px 16px rgba(255,215,0,.4);}
+.big-btn{font-size:.88rem;padding:.6rem 1.5rem;}
+
+/* Presets */
+.pg-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;}
+.pg-preset{
+  font-family:'IBM Plex Mono',monospace;font-size:.69rem;padding:.25rem .6rem;
+  background:rgba(255,45,120,.08);border:1px solid rgba(255,45,120,.3);
+  color:#ff4da6;border-radius:4px;cursor:pointer;transition:all .15s;
+}
+.pg-preset:hover{background:rgba(255,45,120,.22);border-color:#ff4da6;}
+
+/* Chaos type chooser */
+.chaos-types{display:flex;gap:.5rem;margin-bottom:1.4rem;flex-wrap:wrap;}
+.ct-btn{
+  font-family:'IBM Plex Mono',monospace;font-size:.78rem;padding:.55rem 0;
+  border-radius:8px;cursor:pointer;border:2px solid rgba(255,215,0,.25);
+  color:rgba(255,215,0,.5);background:rgba(255,215,0,.06);
+  transition:all .2s;flex:1;text-align:center;
+}
+.ct-btn.active{border-color:#ffd700;color:#ffd700;background:rgba(255,215,0,.14);box-shadow:0 0 14px rgba(255,215,0,.3);}
+
+/* Counter */
+.pg-counter{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:rgba(255,215,0,.55);text-align:center;margin-top:1rem;padding:.5rem;border:1px solid rgba(255,215,0,.15);border-radius:6px;background:rgba(255,215,0,.04);}
+.pg-counter big{font-size:1.3rem;color:#ffd700;display:block;}
+
+/* Info box */
+.pg-info{margin-top:1.2rem;padding:.95rem 1.1rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;font-size:.81rem;color:rgba(200,190,230,.72);line-height:1.75;}
+.pg-info strong{color:rgba(240,230,255,.9);}
+.pg-info .accent{color:#ff4da6;}
+.pg-info .accent-b{color:#00c8ff;}
+.pg-info .accent-y{color:#ffd700;}
+
+/* Root legend */
+.root-legend{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem;}
+.r-dot{display:flex;align-items:center;gap:.35rem;font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:rgba(180,210,240,.7);}
+.r-dot-circle{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* Newton polynomial display */
+.poly-select{
+  font-family:'IBM Plex Mono',monospace;font-size:.8rem;
+  background:rgba(0,180,255,.08);border:1px solid rgba(0,180,255,.3);
+  color:#00c8ff;padding:.5rem .8rem;border-radius:8px;cursor:pointer;
+  width:100%;margin-bottom:1.4rem;outline:none;
+}
+.poly-select option{background:#0d0d1a;color:#00c8ff;}
+
+/* Julia display */
+.julia-display{
+  font-family:'IBM Plex Mono',monospace;font-size:.78rem;
+  color:rgba(255,150,190,.8);text-align:center;margin-top:.6rem;
+  padding:.4rem;border:1px solid rgba(255,45,120,.2);border-radius:6px;
+  background:rgba(255,45,120,.05);
+}
+
+/* FOOTER */
+footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--muted);}
+footer span{color:var(--cyan);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+.fade-in{opacity:0;transform:translateY(28px);transition:opacity .65s,transform .65s;}
+.fade-in.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">∞ GEOMETRIA FRACTALĂ</div>
+  <ul class="nav-links">
+    <li><a href="#definitie">Definiție</a></li>
+    <li><a href="#tipuri">Tipuri</a></li>
+    <li><a href="#dimensiune">Dimensiune</a></li>
+    <li><a href="#aplicatii">Aplicații</a></li>
+    <li><a href="#explorer">Explorator</a></li>
+    <li><a href="#playground" class="pg-link">🎮 Playground</a></li>
+    <li><a href="#interactiv">Koch & Sierpiński</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">Capitolul 4.4 · Fizică · Clasa a XI-a</div>
+    <h1>Elemente de Geometrie <em>Fractală</em></h1>
+    <p class="hero-sub">Explorează ordinea ascunsă în haos — figuri matematice cu autosimilaritate infinită și dimensiune fracționară</p>
+    <div class="hero-cta">
+      <a href="#definitie" class="btn btn-primary">Explorează</a>
+      <a href="#playground" class="btn btn-pink">🎮 Playground</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── DEFINIȚIE ── -->
+<section class="sec" id="definitie">
+  <div class="sec-tag fade-in">01 — Definiție</div>
+  <h2 class="fade-in">Ce sunt <em>Fractalii</em>?</h2>
+  <div class="two-col">
+    <div class="fade-in">
+      <p>Geometria euclidiană clasică descrie obiecte ideale — linii, suprafețe, volume. Ea nu poate reprezenta formele naturale neregulate: norii, munții, coastele mărilor sau ramificațiile copacilor.</p>
+      <p>Matematicianul <strong>Benoît Mandelbrot</strong> a inventat o nouă geometrie numită <strong>geometria fractală</strong>. Denumirea vine din latinescul <em>fractus</em> — spart, fragmentat.</p>
+      <div class="hl">
+        <p><strong>Fractalii</strong> sunt obiecte cu aspect neregulat, care prezintă detalii la diferite scări și au o <strong>dimensiune geometrică fracționară</strong>, mai mică decât cea a spațiului în care se plasează.</p>
+      </div>
+      <p>Proprietatea esențială a fractalilor este <strong>autosimilaritatea</strong> — o parte din structură, după mărire, seamănă cu întregul.</p>
+    </div>
+    <div class="fade-in stat-stack">
+      <div class="stat-box"><span class="stat-num">D = 1</span><div style="font-size:.85rem;color:var(--muted)">Linie — unidimensional</div></div>
+      <div class="stat-box"><span class="stat-num">D = 2</span><div style="font-size:.85rem;color:var(--muted)">Suprafață — bidimensional</div></div>
+      <div class="stat-box"><span class="stat-num" style="color:var(--gold)">1 &lt; D &lt; 3</span><div style="font-size:.85rem;color:var(--muted)">Fractal — dimensiune fracționară</div></div>
+    </div>
+  </div>
+  <div class="hl hl-gold fade-in" style="margin-top:2.5rem">
+    <p>În 1985, Michel Barsley și John Elton au demonstrat că <strong>orice imagine poate fi reprezentată cu ajutorul unei categorii de fractali</strong>. Grafica pe calculator a progresat atât de mult încât fractalii generați prin procese iterative pot fi reprezentați cu detalii infinite.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── TIPURI ── -->
+<div class="sec-full" id="tipuri" style="background:var(--bg2)">
+<div class="sec-inner">
+  <div class="sec-tag fade-in">02 — Tipuri de Fractali</div>
+  <h2 class="fade-in">Fractalii Geometrici Clasici</h2>
+  <p class="fade-in">Fractalii matematici sunt construcții mentale, putând fi generați <strong>iterativ</strong> sau <strong>recursiv</strong> — prin repetarea unui algoritm aplicat unor forme geometrice.</p>
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-icon">❄️</div>
+      <h3>Curba van Koch</h3>
+      <ol style="padding-left:1.5rem;color:rgba(232,228,240,.85);margin:.8rem 0 1rem;line-height:2">
+        <li>Împărțim segmentul în <strong>trei</strong> părți egale</li>
+        <li>Înlăturăm segmentul din mijloc</li>
+        <li>Îl înlocuim cu două laturi ale unui triunghi echilateral</li>
+        <li>Repetăm pentru fiecare segment nou creat</li>
+      </ol>
+      <p>Rezultatul este o curbă <em>continuă, de lungime infinită</em>, nederivabilă în niciun punct.</p>
+      <div class="formula" style="font-size:.92rem">D<sub>Koch</sub> = log 4 / log 3 ≈ <span style="color:var(--cyan)">1.261</span></div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-icon">🔺</div>
+      <h3>Triunghiul Sierpiński</h3>
+      <ol style="padding-left:1.5rem;color:rgba(232,228,240,.85);margin:.8rem 0 1rem;line-height:2">
+        <li>Desenăm un triunghi echilateral</li>
+        <li>Unim mijloacele laturilor sale</li>
+        <li>Ștergem triunghiul din mijloc</li>
+        <li>Repetăm procedeul în fiecare triunghi mic rămas</li>
+      </ol>
+      <p>La fiecare pas, numărul de triunghiuri se <em>triplează</em>, iar dimensiunea lor se <em>înjumătățește</em>.</p>
+      <div class="formula" style="font-size:.92rem">D<sub>Sierpiński</sub> = log 3 / log 2 ≈ <span style="color:var(--cyan)">1.585</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── DIMENSIUNEA FRACTALĂ ── -->
+<section class="sec" id="dimensiune">
+  <div class="sec-tag fade-in">03 — Dimensiunea Fractală</div>
+  <h2 class="fade-in">Dimensiunea Fractală <em>D</em></h2>
+  <p class="fade-in">Dimensiunea fractală <strong>D</strong> cuantifică gradul de neregularitate și fragmentare al unui fractal. <strong>Fractalii au dimensiunea fractală fracționară.</strong></p>
+  <div class="formula fade-in" style="font-size:1.3rem">D = log N / log k</div>
+  <p class="fade-in" style="text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:.82rem;margin-top:-.5rem">N = numărul de elemente obținute &nbsp;·&nbsp; k = factorul de micșorare</p>
+  <div class="grid-2">
+    <div class="card fade-in"><h3 style="font-size:1.05rem;color:var(--cyan)">Linie (k=2, N=2)</h3><p style="font-size:.9rem">O linie mărită de 2 ori este de 2 ori mai mare.</p><div class="formula" style="margin:.6rem 0;font-size:.9rem">D = log 2 / log 2 = <span style="color:var(--cyan)">1</span></div></div>
+    <div class="card fade-in"><h3 style="font-size:1.05rem;color:var(--cyan)">Pătrat (k=2, N=4)</h3><p style="font-size:.9rem">Un pătrat mărit de 2 ori cuprinde 4 pătrate inițiale.</p><div class="formula" style="margin:.6rem 0;font-size:.9rem">D = log 4 / log 2 = <span style="color:var(--cyan)">2</span></div></div>
+    <div class="card fade-in"><h3 style="font-size:1.05rem;color:var(--cyan)">Cub (k=2, N=8)</h3><p style="font-size:.9rem">Într-un cub mărit de 2 ori încap 8 cuburi inițiale.</p><div class="formula" style="margin:.6rem 0;font-size:.9rem">D = log 8 / log 2 = <span style="color:var(--cyan)">3</span></div></div>
+    <div class="card fade-in" style="border-color:rgba(245,197,24,.25)"><h3 style="font-size:1.05rem;color:var(--gold)">Curba Koch (k=3, N=4)</h3><p style="font-size:.9rem">Fiecare segment devine 4 segmente, fiecare de 3 ori mai mic.</p><div class="formula" style="margin:.6rem 0;font-size:.9rem">D = log 4 / log 3 ≈ <span style="color:var(--gold)">1.261</span></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── APLICAȚII ── -->
+<section class="sec" id="aplicatii">
+  <div class="sec-tag fade-in">04 — Aplicații în Fizică și Știință</div>
+  <h2 class="fade-in">Fractalii în Jurul Nostru</h2>
+  <p class="fade-in">Geometria fractală nu furnizează predicții, ci oferă modele pentru a percepe regularități în dezordinea aparentă.</p>
+  <div class="grid-3">
+    <div class="card fade-in"><div class="card-icon">📡</div><h3 style="font-size:.95rem;color:var(--cyan)">Antene Fractale</h3><p style="font-size:.87rem">Antenele proiectate după modelul fractalilor au dimensiuni reduse, cu calitate superioară de emisie și recepție.</p></div>
+    <div class="card fade-in"><div class="card-icon">🌊</div><h3 style="font-size:.95rem;color:var(--cyan)">Turbulența Fluidelor</h3><p style="font-size:.87rem">Curgerea turbulentă este manifestarea comportamentului haotic. Sistemele turbulente au dimensiuni fractale și sunt atrase de <em>atractori stranii</em>.</p></div>
+    <div class="card fade-in"><div class="card-icon">🗺️</div><h3 style="font-size:.95rem;color:var(--cyan)">Țărmuri și Relief</h3><p style="font-size:.87rem">Conturul unui țărm se detaliază cu cât distanța de observare este mai mică — structura fractală explică paradoxul lungimii infinite a coastelor.</p></div>
+    <div class="card fade-in"><div class="card-icon">🫁</div><h3 style="font-size:.95rem;color:var(--cyan)">Biologie și Medicină</h3><p style="font-size:.87rem">Structura plămânului, sistemul vascular, arborii și rădăcinile plantelor — toate sunt structuri fractale modelate prin geometria fractală.</p></div>
+    <div class="card fade-in"><div class="card-icon">⚡</div><h3 style="font-size:.95rem;color:var(--cyan)">Descărcări Electrice</h3><p style="font-size:.87rem">Trăsnetele urmează traiectorii fractale, ramificându-se autosimilar la fiecare scară de magnitudine.</p></div>
+    <div class="card fade-in"><div class="card-icon">🎬</div><h3 style="font-size:.95rem;color:var(--cyan)">Grafică și Compresie</h3><p style="font-size:.87rem">Filmele folosesc fractali pentru peisaje naturale CGI. Compresia fractală permite transmiterea video în timp real.</p></div>
+  </div>
+</section>
+
+<!-- ── EXPLORATOR PRINCIPAL ── -->
+<div class="sec-full explorer-bg" id="explorer">
+<div class="sec-inner">
+  <div class="sec-tag fade-in">05 — Explorator Fractale Complexe</div>
+  <h2 class="fade-in">Explorează Familia Mandelbrot</h2>
+  <p class="fade-in">Alege tipul de fractal și explorează prin zoom — fiecare ascunde structuri infinite. Toate sunt generate prin iterarea unor formule în planul numerelor complexe.</p>
+  <p class="hint fade-in">🖱 <strong>Click stânga</strong> — zoom in &nbsp;·&nbsp; <strong>Click dreapta</strong> — zoom out &nbsp;·&nbsp; <strong>Dublu click</strong> — reset</p>
+  <div class="canvas-wrap fade-in">
+    <canvas id="mandelbrot-canvas"></canvas>
+    <div class="canvas-overlay" id="mand-overlay">—</div>
+  </div>
+  <div class="controls fade-in">
+    <label>Fractal:</label>
+    <select id="fractal-select">
+      <option value="mandelbrot">🌀 Mandelbrot — z²+c</option>
+      <option value="burning">🔥 Burning Ship — |z|²+c</option>
+      <option value="tricorn">🪄 Tricorn — z̄²+c</option>
+      <option value="celtic">🍀 Celtic — |Re(z²)|+c</option>
+    </select>
+    <label>Iterații: <strong id="iter-val">150</strong></label>
+    <input type="range" id="iter-slider" min="50" max="500" value="150" step="10">
+    <button class="btn btn-outline btn-sm" onclick="resetMandelbrot()">↺ Reset</button>
+  </div>
+  <div class="info-badge fade-in">Coordonate: <span id="coords-display">x: [-2.5, 1.0]  y: [-1.25, 1.25]</span></div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     🎮 PLAYGROUND
+════════════════════════════════════════ -->
+<div id="playground">
+<div class="sec-inner">
+  <div class="sec-tag fade-in">06 — Playground</div>
+  <h2 class="fade-in">Creează-ți <em>Propriile</em> Fractale</h2>
+  <p class="fade-in" style="color:rgba(230,210,255,.75)">Trei lumi fractale de explorat. Mișcă sliderele, apasă butoane, descoperă universuri matematice noi — nu există răspuns greșit, doar fractale mai frumoase.</p>
+
+  <div class="pg-tabs fade-in">
+    <button class="pg-tab active" data-t="julia" onclick="switchPgTab('julia')">🌀 Set Julia</button>
+    <button class="pg-tab" data-t="newton" onclick="switchPgTab('newton')">⚗️ Fractalul Newton</button>
+    <button class="pg-tab" data-t="chaos" onclick="switchPgTab('chaos')">🎲 Jocul Haosului</button>
+  </div>
+
+  <!-- ── TAB JULIA ── -->
+  <div id="pg-julia" class="pg-content active">
+    <div class="pg-grid">
+      <div>
+        <canvas id="julia-canvas"></canvas>
+        <div class="julia-display" id="julia-display">c = −0.700 + 0.270i</div>
+      </div>
+      <div class="pg-panel">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#ff4da6;margin-bottom:1.4rem">🌀 Parametrii Setului Julia</div>
+
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Re(c) — partea reală</span><span class="pg-val j-val" id="jre-v">−0.700</span></div>
+          <input type="range" class="pg-range j-range" id="jre" min="-1.5" max="1.5" step="0.005" value="-0.7" oninput="onJSlide()">
+        </div>
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Im(c) — partea imaginară</span><span class="pg-val j-val" id="jim-v">+0.270</span></div>
+          <input type="range" class="pg-range j-range" id="jim" min="-1.5" max="1.5" step="0.005" value="0.27" oninput="onJSlide()">
+        </div>
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Zoom</span><span class="pg-val j-val" id="jzoom-v">1.00×</span></div>
+          <input type="range" class="pg-range j-range" id="jzoom" min="0.3" max="5" step="0.05" value="1" oninput="onJSlide()">
+        </div>
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Iterații</span><span class="pg-val j-val" id="jiter-v">100</span></div>
+          <input type="range" class="pg-range j-range" id="jiter" min="30" max="300" step="5" value="100" oninput="onJSlide()">
+        </div>
+
+        <div style="display:flex;gap:.6rem;margin-top:.4rem;flex-wrap:wrap">
+          <button class="pg-btn j-btn big-btn" onclick="surprindeMa()">🎲 Surprinde-mă!</button>
+          <button class="pg-btn j-btn" onclick="animateJulia()" id="j-anim-btn">▶ Auto</button>
+        </div>
+
+        <div style="margin-top:1.2rem;font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:rgba(255,100,160,.6);text-transform:uppercase;letter-spacing:.1em">Preseturi celebre</div>
+        <div class="pg-presets" style="margin-top:.4rem">
+          <button class="pg-preset" onclick="setJ(-0.7269,0.1889,'Dendrite')">Dendrite</button>
+          <button class="pg-preset" onclick="setJ(-0.4,0.6,'Spirale')">Spirale</button>
+          <button class="pg-preset" onclick="setJ(0.285,0.01,'Disc')">Disc</button>
+          <button class="pg-preset" onclick="setJ(-0.835,-0.2321,'Dublu Spirală')">Dublu Spirală</button>
+          <button class="pg-preset" onclick="setJ(0.45,0.1428,'Floare')">Floare</button>
+          <button class="pg-preset" onclick="setJ(-1.476,0,'Seminal')">Seminal</button>
+          <button class="pg-preset" onclick="setJ(0.355,0.355,'Fluturași')">Fluturași</button>
+          <button class="pg-preset" onclick="setJ(-0.54,0.54,'Spirale Fine')">Spirale Fine</button>
+        </div>
+
+        <div class="pg-info" style="margin-top:1.2rem">
+          <strong>Ce este un Set Julia?</strong><br>
+          Fiecare punct din <span class="accent">Mulțimea Mandelbrot</span> corespunde unui Set Julia <em>conex</em>. Schimbând <strong>Re(c)</strong> și <strong>Im(c)</strong> explorezi practic toată familia de fractale Julia dintr-o dată. Punctele <span class="accent">în negru</span> nu au divergit niciodată.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB NEWTON ── -->
+  <div id="pg-newton" class="pg-content">
+    <div class="pg-grid">
+      <div>
+        <canvas id="newton-canvas"></canvas>
+        <p class="hint" style="margin-top:.5rem;color:rgba(0,200,255,.6)">🖱 Click stânga zoom in · Click dreapta zoom out · Dublu click reset</p>
+      </div>
+      <div class="pg-panel">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#00c8ff;margin-bottom:1.4rem">⚗️ Fractalul Newton</div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:rgba(0,200,255,.55);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">Alege polinomul</div>
+        <select class="poly-select" id="newton-poly" onchange="renderNewton()">
+          <option value="z3">z³ − 1 = 0 &nbsp;&nbsp;(3 rădăcini)</option>
+          <option value="z4">z⁴ − 1 = 0 &nbsp;&nbsp;(4 rădăcini)</option>
+          <option value="z5">z⁵ − 1 = 0 &nbsp;&nbsp;(5 rădăcini)</option>
+          <option value="custom">z³ − 2z + 2 = 0</option>
+        </select>
+
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Iterații de converge</span><span class="pg-val n-val" id="niter-v">20</span></div>
+          <input type="range" class="pg-range n-range" id="niter" min="5" max="60" step="1" value="20" oninput="document.getElementById('niter-v').textContent=this.value;renderNewton()">
+        </div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:rgba(0,200,255,.55);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem">Culori = rădăcini</div>
+        <div class="root-legend" id="root-legend"></div>
+
+        <div class="pg-info" style="margin-top:1.2rem;border-color:rgba(0,200,255,.15)">
+          <strong>Metoda Newton în ℂ:</strong><br>
+          <span class="accent-b">z<sub>n+1</sub> = z<sub>n</sub> − f(z)/f′(z)</span><br><br>
+          Fiecare culoare arată spre care <em>rădăcină</em> converge acel punct. Luminozitatea indică <em>viteza</em> convergenței — zonele mai strălucitoare converg rapid. La granițe apare haosul fractal.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB CHAOS GAME ── -->
+  <div id="pg-chaos" class="pg-content">
+    <div class="pg-grid">
+      <div>
+        <canvas id="chaos-canvas"></canvas>
+        <div class="pg-counter">Puncte desenate<big id="chaos-pts">0</big></div>
+      </div>
+      <div class="pg-panel">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:#ffd700;margin-bottom:1.4rem">🎲 Jocul Haosului (IFS)</div>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:rgba(255,215,0,.55);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem">Alege fractalul</div>
+        <div class="chaos-types">
+          <button class="ct-btn active" id="ct-sierp" onclick="setChaos('sierpinski')">🔺 Sierpiński</button>
+          <button class="ct-btn" id="ct-fern" onclick="setChaos('fern')">🌿 Ferigă</button>
+          <button class="ct-btn" id="ct-penta" onclick="setChaos('pentagon')">⭐ Pentagon</button>
+        </div>
+
+        <div class="pg-slider-row">
+          <div class="pg-slider-head"><span class="pg-lbl">Viteză (puncte/sec)</span><span class="pg-val c-val" id="cspeed-v">2000</span></div>
+          <input type="range" class="pg-range c-range" id="cspeed" min="200" max="8000" step="200" value="2000" oninput="document.getElementById('cspeed-v').textContent=this.value">
+        </div>
+
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem">
+          <button class="pg-btn c-btn big-btn" onclick="toggleChaos()" id="chaos-play-btn">▶ Start</button>
+          <button class="pg-btn c-btn" onclick="resetChaos()">↺ Reset</button>
+        </div>
+
+        <div class="pg-info" style="margin-top:1.4rem;border-color:rgba(255,215,0,.15)">
+          <strong>Misterul Jocului Haosului:</strong><br>
+          Pornind dintr-un punct <span class="accent-y">aleatoriu</span>, aplicăm repetat transformări geometrice alese <em>la întâmplare</em>. Deși procesul este haotic, după mii de puncte apare întotdeauna <span class="accent-y">același fractal deterministic</span>. Acesta demonstrează că ordinea se naște din haos — un principiu fundamental al teoriei haosului.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── KOCH & SIERPIŃSKI INTERACTIVE ── -->
+<div class="sec-full" id="interactiv" style="background:var(--bg2)">
+<div class="sec-inner">
+  <div class="sec-tag fade-in">07 — Fractalii Clasici Pas cu Pas</div>
+  <h2 class="fade-in">Koch & Sierpiński — Construcție Iterativă</h2>
+  <p class="fade-in">Mărește iterațiile cu slider-ul pentru a observa cum autosimilaritatea apare la fiecare pas.</p>
+  <div class="fractal-pair">
+    <div class="fractal-box fade-in">
+      <h4>❄️ Fulgul van Koch</h4>
+      <canvas id="koch-canvas"></canvas>
+      <div class="controls" style="margin-top:.8rem">
+        <label>Iterații: <strong id="koch-iter-val">0</strong></label>
+        <input type="range" id="koch-iter" min="0" max="7" value="0" step="1">
+        <button class="btn btn-outline btn-sm" onclick="animateKoch()" id="koch-anim-btn">▶ Animează</button>
+      </div>
+      <div class="info-badge">D = log4/log3 ≈ <span>1.261</span> &nbsp;·&nbsp; Segmente: <span id="koch-segments">3</span></div>
+    </div>
+    <div class="fractal-box fade-in">
+      <h4>🔺 Triunghiul Sierpiński</h4>
+      <canvas id="sierpinski-canvas"></canvas>
+      <div class="controls" style="margin-top:.8rem">
+        <label>Iterații: <strong id="sierp-iter-val">0</strong></label>
+        <input type="range" id="sierpinski-iter" min="0" max="8" value="0" step="1">
+        <button class="btn btn-outline btn-sm" onclick="animateSierpinski()" id="sierp-anim-btn">▶ Animează</button>
+      </div>
+      <div class="info-badge">D = log3/log2 ≈ <span>1.585</span> &nbsp;·&nbsp; Triunghiuri: <span id="sierp-triangles">1</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  <p>Proiect Fizică · Clasa a XI-a · <span>Geometria Fractală</span></p>
+  <p style="margin-top:.4rem;font-size:.68rem">Bazat pe Capitolul 4.4 din Manualul de Fizică — Elemente de Teoria Haosului</p>
+</footer>
+
+<script>
+// ════════════════════════════════════════════
+// INTERSECTION OBSERVER
+// ════════════════════════════════════════════
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:.07});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ════════════════════════════════════════════
+// HERO — Julia set animat
+// ════════════════════════════════════════════
+(function(){
+  const cv=document.getElementById('hero-canvas'), cx=cv.getContext('2d');
+  let W,H,imgData,data,t=0,last=0;
+  function resize(){ W=cv.width=cv.offsetWidth; H=cv.height=cv.offsetHeight; imgData=cx.createImageData(W,H); data=imgData.data; }
+  function draw(){
+    const cr=0.7885*Math.cos(t), ci=0.7885*Math.sin(t), mx=70, zoom=3;
+    for(let px=0;px<W;px+=2){
+      for(let py=0;py<H;py+=2){
+        let zr=(px/W-.5)*zoom, zi=(py/H-.5)*zoom*(H/W), it=0;
+        while(it<mx&&zr*zr+zi*zi<4){const tmp=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=tmp;it++;}
+        let n=it===mx?0:Math.max(0,Math.min(1,(it+1-Math.log2(Math.log2(Math.sqrt(zr*zr+zi*zi))))/mx));
+        const r=n===0?0:Math.floor(9*(1-n)*n*n*n*255);
+        const g=n===0?0:Math.floor(15*(1-n)*(1-n)*n*n*255);
+        const b=n===0?10:Math.floor(8.5*(1-n)*(1-n)*(1-n)*n*255+n*200);
+        for(let dx=0;dx<2;dx++)for(let dy=0;dy<2;dy++){
+          if(px+dx>=W||py+dy>=H)continue;
+          const i=((py+dy)*W+(px+dx))*4; data[i]=r;data[i+1]=g;data[i+2]=b;data[i+3]=255;
+        }
+      }
+    }
+    cx.putImageData(imgData,0,0);
+  }
+  function loop(ts){ if(ts-last>80){t+=0.009;draw();last=ts;} requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  resize(); draw(); requestAnimationFrame(loop);
+})();
+
+// ════════════════════════════════════════════
+// COLOR UTIL
+// ════════════════════════════════════════════
+function hsl2rgb(h,s,l){
+  s/=100;l/=100;
+  const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];
+}
+function smoothColor(it, maxIter, zr, zi, hueShift){
+  if(it===maxIter) return [0,0,0];
+  const mod=Math.sqrt(zr*zr+zi*zi);
+  const n=Math.max(0,Math.min(1,(it+1-Math.log2(Math.log2(mod)))/maxIter));
+  return hsl2rgb((n*360+hueShift)%360, 88, 42+n*18);
+}
+
+// ════════════════════════════════════════════
+// EXPLORATOR PRINCIPAL
+// ════════════════════════════════════════════
+const mc=document.getElementById('mandelbrot-canvas'), mx=mc.getContext('2d');
+let mState={xMin:-2.5,xMax:1.0,yMin:-1.25,yMax:1.25,maxIter:150};
+
+function iterMain(type,cr,ci,maxIter){
+  let zr=0,zi=0,it=0;
+  while(it<maxIter&&zr*zr+zi*zi<4){
+    let tmp;
+    if(type==='mandelbrot')     { tmp=zr*zr-zi*zi+cr; zi=2*zr*zi+ci; zr=tmp; }
+    else if(type==='burning')   { zr=Math.abs(zr);zi=Math.abs(zi); tmp=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=tmp; }
+    else if(type==='tricorn')   { tmp=zr*zr-zi*zi+cr; zi=-2*zr*zi+ci; zr=tmp; }
+    else if(type==='celtic')    { tmp=Math.abs(zr*zr-zi*zi)+cr; zi=2*zr*zi+ci; zr=tmp; }
+    it++;
+  }
+  return {it,zr,zi};
+}
+function renderMainFractal(){
+  const W=mc.width,H=mc.height, img=mx.createImageData(W,H), d=img.data;
+  const {xMin,xMax,yMin,yMax,maxIter}=mState;
+  const type=document.getElementById('fractal-select').value;
+  const hueMap={mandelbrot:200,burning:5,tricorn:140,celtic:80};
+  const hs=hueMap[type]||200;
+  const xr=xMax-xMin,yr=yMax-yMin;
+  for(let px=0;px<W;px++){
+    for(let py=0;py<H;py++){
+      const {it,zr,zi}=iterMain(type,xMin+(px/W)*xr,yMin+(py/H)*yr,maxIter);
+      const [r,g,b]=smoothColor(it,maxIter,zr,zi,hs);
+      const i=(py*W+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+    }
+  }
+  mx.putImageData(img,0,0);
+  const nm={mandelbrot:'Mandelbrot',burning:'Burning Ship',tricorn:'Tricorn',celtic:'Celtic'};
+  document.getElementById('mand-overlay').textContent=nm[type]+' · iter: '+maxIter;
+}
+function resizeMand(){ mc.width=mc.offsetWidth; mc.height=mc.offsetHeight; renderMainFractal(); }
+function resetMandelbrot(){
+  mState={...mState,xMin:-2.5,xMax:1.0,yMin:-1.25,yMax:1.25};
+  document.getElementById('coords-display').textContent='x: [-2.5, 1.0]  y: [-1.25, 1.25]';
+  renderMainFractal();
+}
+mc.addEventListener('click',e=>{
+  const r=mc.getBoundingClientRect();
+  const px=(e.clientX-r.left)*(mc.width/r.width), py=(e.clientY-r.top)*(mc.height/r.height);
+  const cx=mState.xMin+(px/mc.width)*(mState.xMax-mState.xMin);
+  const cy=mState.yMin+(py/mc.height)*(mState.yMax-mState.yMin);
+  const f=0.38, dx=(mState.xMax-mState.xMin)*f/2, dy=(mState.yMax-mState.yMin)*f/2;
+  mState={...mState,xMin:cx-dx,xMax:cx+dx,yMin:cy-dy,yMax:cy+dy};
+  document.getElementById('coords-display').textContent=`x:[${mState.xMin.toFixed(5)},${mState.xMax.toFixed(5)}] y:[${mState.yMin.toFixed(5)},${mState.yMax.toFixed(5)}]`;
+  renderMainFractal();
+});
+mc.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const cx=(mState.xMin+mState.xMax)/2, cy=(mState.yMin+mState.yMax)/2;
+  const dx=(mState.xMax-mState.xMin)*1.6, dy=(mState.yMax-mState.yMin)*1.6;
+  mState={...mState,xMin:cx-dx/2,xMax:cx+dx/2,yMin:cy-dy/2,yMax:cy+dy/2};
+  document.getElementById('coords-display').textContent=`x:[${mState.xMin.toFixed(4)},${mState.xMax.toFixed(4)}] y:[${mState.yMin.toFixed(4)},${mState.yMax.toFixed(4)}]`;
+  renderMainFractal();
+});
+mc.addEventListener('dblclick', resetMandelbrot);
+document.getElementById('fractal-select').addEventListener('change', () => { resetMandelbrot(); });
+document.getElementById('iter-slider').addEventListener('input', function(){
+  mState.maxIter=parseInt(this.value);
+  document.getElementById('iter-val').textContent=this.value;
+  renderMainFractal();
+});
+
+// ════════════════════════════════════════════
+// PLAYGROUND — TAB SWITCHING
+// ════════════════════════════════════════════
+function switchPgTab(name){
+  document.querySelectorAll('.pg-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===name));
+  document.querySelectorAll('.pg-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  if(name==='julia')  { resizeJulia(); renderJulia(); }
+  if(name==='newton') { resizeNewton(); renderNewton(); }
+  if(name==='chaos')  { resizeChaos(); resetChaos(); }
+}
+
+// ════════════════════════════════════════════
+// 🌀 JULIA SET PLAYGROUND
+// ════════════════════════════════════════════
+const jc=document.getElementById('julia-canvas'), jx=jc.getContext('2d');
+let jDebounce=null, jAnimTimer=null, jAnimRunning=false;
+
+function resizeJulia(){ jc.width=jc.offsetWidth; jc.height=jc.offsetHeight; }
+
+function renderJulia(){
+  const W=jc.width, H=jc.height;
+  if(!W||!H) return;
+  const img=jx.createImageData(W,H), d=img.data;
+  const cr=parseFloat(document.getElementById('jre').value);
+  const ci=parseFloat(document.getElementById('jim').value);
+  const zoom=parseFloat(document.getElementById('jzoom').value);
+  const maxIter=parseInt(document.getElementById('jiter').value);
+  const aspect=W/H;
+  const scaleX=zoom*3*(aspect>=1?aspect:1), scaleY=zoom*3*(aspect>=1?1:1/aspect);
+  for(let px=0;px<W;px++){
+    for(let py=0;py<H;py++){
+      let zr=(px/W-.5)*scaleX, zi=(py/H-.5)*scaleY, it=0;
+      while(it<maxIter&&zr*zr+zi*zi<4){
+        const tmp=zr*zr-zi*zi+cr; zi=2*zr*zi+ci; zr=tmp; it++;
+      }
+      const [r,g,b]=smoothColor(it,maxIter,zr,zi,260);
+      const i=(py*W+px)*4; d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;
+    }
+  }
+  jx.putImageData(img,0,0);
+  const re=parseFloat(document.getElementById('jre').value);
+  const im=parseFloat(document.getElementById('jim').value);
+  document.getElementById('julia-display').textContent=`c = ${re>=0?'':'-'}${Math.abs(re).toFixed(4)} ${im>=0?'+':'-'} ${Math.abs(im).toFixed(4)}i`;
+}
+
+function onJSlide(){
+  const re=parseFloat(document.getElementById('jre').value);
+  const im=parseFloat(document.getElementById('jim').value);
+  const zm=parseFloat(document.getElementById('jzoom').value);
+  const it=parseInt(document.getElementById('jiter').value);
+  document.getElementById('jre-v').textContent=(re>=0?'+':'')+re.toFixed(3);
+  document.getElementById('jim-v').textContent=(im>=0?'+':'')+im.toFixed(3);
+  document.getElementById('jzoom-v').textContent=zm.toFixed(2)+'×';
+  document.getElementById('jiter-v').textContent=it;
+  clearTimeout(jDebounce);
+  jDebounce=setTimeout(renderJulia, 50);
+}
+
+function setJ(re,im,name){
+  document.getElementById('jre').value=re;
+  document.getElementById('jim').value=im;
+  document.getElementById('jre-v').textContent=(re>=0?'+':'')+re.toFixed(3);
+  document.getElementById('jim-v').textContent=(im>=0?'+':'')+im.toFixed(3);
+  renderJulia();
+}
+
+const INTERESTING_JULIA=[
+  [-0.7269,0.1889],[-0.4,0.6],[0.285,0.01],[-0.835,-0.2321],
+  [0.45,0.1428],[-1.476,0],[0.355,0.355],[-0.54,0.54],
+  [0.3,0.5],[-0.12,0.74],[0.0,0.8],[-0.624,0.435],
+  [-0.7,0.27],[0.37,-0.1],[-0.1,0.651],[0.28,0.008],
+  [-0.8,0.156],[0.42,0.2],[-0.5,0.56],[0.2,0.72]
+];
+function surprindeMa(){
+  const [re,im]=INTERESTING_JULIA[Math.floor(Math.random()*INTERESTING_JULIA.length)];
+  document.getElementById('jre').value=re;
+  document.getElementById('jim').value=im;
+  document.getElementById('jre-v').textContent=(re>=0?'+':'')+re.toFixed(3);
+  document.getElementById('jim-v').textContent=(im>=0?'+':'')+im.toFixed(3);
+  renderJulia();
+}
+
+function animateJulia(){
+  if(jAnimRunning){
+    jAnimRunning=false; clearInterval(jAnimTimer); jAnimTimer=null;
+    document.getElementById('j-anim-btn').textContent='▶ Auto';
+    return;
+  }
+  jAnimRunning=true;
+  document.getElementById('j-anim-btn').textContent='⏸ Stop';
+  let angle=0;
+  const r=0.7885;
+  jAnimTimer=setInterval(()=>{
+    angle+=0.025;
+    const re=(r*Math.cos(angle)).toFixed(4);
+    const im=(r*Math.sin(angle)).toFixed(4);
+    document.getElementById('jre').value=re;
+    document.getElementById('jim').value=im;
+    document.getElementById('jre-v').textContent=(parseFloat(re)>=0?'+':'')+parseFloat(re).toFixed(3);
+    document.getElementById('jim-v').textContent=(parseFloat(im)>=0?'+':'')+parseFloat(im).toFixed(3);
+    renderJulia();
+  }, 80);
+}
+
+// ════════════════════════════════════════════
+// ⚗️ NEWTON FRACTAL PLAYGROUND
+// ════════════════════════════════════════════
+const nc=document.getElementById('newton-canvas'), nx=nc.getContext('2d');
+let nState={xMin:-2,xMax:2,yMin:-2,yMax:2};
+const ROOT_COLORS=[[0,229,204],[245,197,24],[255,112,67],[180,100,255],[80,220,80]];
+const ROOT_NAMES=['Rădăcina 1','Rădăcina 2','Rădăcina 3','Rădăcina 4','Rădăcina 5'];
+
+function resizeNewton(){ nc.width=nc.offsetWidth; nc.height=nc.offsetHeight; }
+
+function newtonStep(zr,zi,poly){
+  let nr,ni;
+  if(poly==='z3'){
+    const z3r=zr*(zr*zr-3*zi*zi), z3i=zi*(3*zr*zr-zi*zi);
+    const numr=2*z3r+1, numi=2*z3i;
+    const denr=3*(zr*zr-zi*zi), deni=6*zr*zi;
+    const d2=denr*denr+deni*deni;
+    if(d2<1e-20) return{zr,zi,done:true};
+    nr=(numr*denr+numi*deni)/d2; ni=(numi*denr-numr*deni)/d2;
+  } else if(poly==='z4'){
+    const z2r=zr*zr-zi*zi, z2i=2*zr*zi;
+    const z3r=zr*z2r-zi*z2i, z3i=zr*z2i+zi*z2r;
+    const z4r=zr*z3r-zi*z3i, z4i=zr*z3i+zi*z3r;
+    const numr=3*z4r+1, numi=3*z4i;
+    const denr=4*z3r, deni=4*z3i;
+    const d2=denr*denr+deni*deni;
+    if(d2<1e-20) return{zr,zi,done:true};
+    nr=(numr*denr+numi*deni)/d2; ni=(numi*denr-numr*deni)/d2;
+  } else if(poly==='z5'){
+    const z2r=zr*zr-zi*zi, z2i=2*zr*zi;
+    const z4r=z2r*z2r-z2i*z2i, z4i=2*z2r*z2i;
+    const z5r=zr*z4r-zi*z4i, z5i=zr*z4i+zi*z4r;
+    const numr=4*z5r+1, numi=4*z5i;
+    const denr=5*z4r, deni=5*z4i;
+    const d2=denr*denr+deni*deni;
+    if(d2<1e-20) return{zr,zi,done:true};
+    nr=(numr*denr+numi*deni)/d2; ni=(numi*denr-numr*deni)/d2;
+  } else {
+    const z2r=zr*zr-zi*zi, z2i=2*zr*zi;
+    const z3r=zr*z2r-zi*z2i, z3i=zr*z2i+zi*z2r;
+    const fr=z3r-2*zr+2, fi=z3i-2*zi;
+    const dpr=3*z2r-2, dpi=3*z2i;
+    const d2=dpr*dpr+dpi*dpi;
+    if(d2<1e-20) return{zr,zi,done:true};
+    const qr=(fr*dpr+fi*dpi)/d2, qi=(fi*dpr-fr*dpi)/d2;
+    nr=zr-qr; ni=zi-qi;
+  }
+  return{zr:nr,zi:ni,done:false};
+}
+
+const ROOTS={
+  z3:[[1,0],[-0.5,0.866],[-0.5,-0.866]],
+  z4:[[1,0],[0,1],[-1,0],[0,-1]],
+  z5:[[1,0],[0.309,0.951],[-0.809,0.588],[-0.809,-0.588],[0.309,-0.951]],
+  custom:[[-1.7693,0],[0.8846,0.5898],[0.8846,-0.5898]]
+};
+
+function renderNewton(){
+  const W=nc.width,H=nc.height;
+  if(!W||!H)return;
+  const img=nx.createImageData(W,H),d=img.data;
+  const {xMin,xMax,yMin,yMax}=nState;
+  const maxIter=parseInt(document.getElementById('niter').value);
+  const poly=document.getElementById('newton-poly').value;
+  const roots=ROOTS[poly]||ROOTS.z3;
+  const numRoots=roots.length;
+  const xr=xMax-xMin,yr=yMax-yMin;
+  for(let px=0;px<W;px++){
+    for(let py=0;py<H;py++){
+      let zr=xMin+(px/W)*xr, zi=yMin+(py/H)*yr;
+      let it=0, converged=false;
+      for(;it<maxIter;it++){
+        const res=newtonStep(zr,zi,poly);
+        const dzr=res.zr-zr, dzi=res.zi-zi;
+        zr=res.zr; zi=res.zi;
+        if(res.done||dzr*dzr+dzi*dzi<1e-10){converged=true;break;}
+      }
+      let best=0,bestD=1e9;
+      roots.forEach((rt,idx)=>{ const dd=(zr-rt[0])*(zr-rt[0])+(zi-rt[1])*(zi-rt[1]); if(dd<bestD){bestD=dd;best=idx;} });
+      const col=ROOT_COLORS[best%ROOT_COLORS.length];
+      const brightness=converged?0.2+0.8*(1-it/maxIter):0.05;
+      const i=(py*W+px)*4;
+      d[i]=Math.round(col[0]*brightness);d[i+1]=Math.round(col[1]*brightness);d[i+2]=Math.round(col[2]*brightness);d[i+3]=255;
+    }
+  }
+  nx.putImageData(img,0,0);
+  // update legend
+  const poly2=document.getElementById('newton-poly').value;
+  const r2=ROOTS[poly2]||ROOTS.z3;
+  const leg=document.getElementById('root-legend');
+  leg.innerHTML=r2.map((_,i)=>`<div class="r-dot"><div class="r-dot-circle" style="background:rgb(${ROOT_COLORS[i].join(',')})"></div>${ROOT_NAMES[i]||'Rădăcina '+(i+1)}</div>`).join('');
+}
+
+nc.addEventListener('click',e=>{
+  const r=nc.getBoundingClientRect();
+  const px=(e.clientX-r.left)*(nc.width/r.width),py=(e.clientY-r.top)*(nc.height/r.height);
+  const cx=nState.xMin+(px/nc.width)*(nState.xMax-nState.xMin);
+  const cy=nState.yMin+(py/nc.height)*(nState.yMax-nState.yMin);
+  const f=0.4,dx=(nState.xMax-nState.xMin)*f/2,dy=(nState.yMax-nState.yMin)*f/2;
+  nState={xMin:cx-dx,xMax:cx+dx,yMin:cy-dy,yMax:cy+dy};
+  renderNewton();
+});
+nc.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const cx=(nState.xMin+nState.xMax)/2,cy=(nState.yMin+nState.yMax)/2;
+  const dx=(nState.xMax-nState.xMin)*1.6,dy=(nState.yMax-nState.yMin)*1.6;
+  nState={xMin:cx-dx/2,xMax:cx+dx/2,yMin:cy-dy/2,yMax:cy+dy/2};
+  renderNewton();
+});
+nc.addEventListener('dblclick',()=>{nState={xMin:-2,xMax:2,yMin:-2,yMax:2};renderNewton();});
+
+// ════════════════════════════════════════════
+// 🎲 CHAOS GAME PLAYGROUND
+// ════════════════════════════════════════════
+const cc=document.getElementById('chaos-canvas'), cx2=cc.getContext('2d');
+let chaosType='sierpinski', chaosOn=false, chaosRAF=null, chaosPts=0;
+let chx=0, chy=0;
+
+function resizeChaos(){ cc.width=cc.offsetWidth; cc.height=cc.offsetHeight; }
+
+function setChaos(t){
+  chaosType=t;
+  document.getElementById('ct-sierp').classList.toggle('active',t==='sierpinski');
+  document.getElementById('ct-fern').classList.toggle('active',t==='fern');
+  document.getElementById('ct-penta').classList.toggle('active',t==='pentagon');
+  resetChaos();
+}
+
+function resetChaos(){
+  chaosOn=false;
+  if(chaosRAF){cancelAnimationFrame(chaosRAF);chaosRAF=null;}
+  document.getElementById('chaos-play-btn').textContent='▶ Start';
+  chaosPts=0;
+  document.getElementById('chaos-pts').textContent='0';
+  cx2.fillStyle='#050510';
+  cx2.fillRect(0,0,cc.width,cc.height);
+  chx=cc.width/2; chy=cc.height/2;
+}
+
+function toggleChaos(){
+  if(chaosOn){
+    chaosOn=false;
+    if(chaosRAF){cancelAnimationFrame(chaosRAF);chaosRAF=null;}
+    document.getElementById('chaos-play-btn').textContent='▶ Continuă';
+  } else {
+    chaosOn=true;
+    document.getElementById('chaos-play-btn').textContent='⏸ Pauză';
+    chaosLoop();
+  }
+}
+
+function chaosLoop(){
+  if(!chaosOn)return;
+  const speed=parseInt(document.getElementById('cspeed').value);
+  const pf=Math.max(1,Math.floor(speed/60));
+  for(let k=0;k<pf;k++) chaosDot();
+  chaosPts+=pf;
+  document.getElementById('chaos-pts').textContent=chaosPts.toLocaleString();
+  chaosRAF=requestAnimationFrame(chaosLoop);
+}
+
+function chaosDot(){
+  const W=cc.width, H=cc.height;
+  if(chaosType==='sierpinski'){
+    const pad=40;
+    const vx=[W/2, pad, W-pad];
+    const vy=[pad, H-pad, H-pad];
+    const i=Math.floor(Math.random()*3);
+    chx=(chx+vx[i])/2; chy=(chy+vy[i])/2;
+    const hue=i*110+40;
+    cx2.fillStyle=`hsla(${hue},90%,65%,0.85)`;
+    cx2.fillRect(Math.round(chx), Math.round(chy), 1, 1);
+
+  } else if(chaosType==='fern'){
+    // Barnsley Fern IFS
+    const x=chx, y=chy, r=Math.random();
+    let nx_,ny_;
+    if(r<0.01)      { nx_=0;           ny_=0.16*y; }
+    else if(r<0.86) { nx_=0.85*x+0.04*y; ny_=-0.04*x+0.85*y+1.6; }
+    else if(r<0.93) { nx_=0.2*x-0.26*y;  ny_=0.23*x+0.22*y+1.6; }
+    else            { nx_=-0.15*x+0.28*y; ny_=0.26*x+0.24*y+0.44; }
+    chx=nx_; chy=ny_;
+    // Map: x in [-2.5,2.5], y in [0,10]
+    const px=((chx+2.5)/5)*W;
+    const py=H-((chy/10)*(H*0.92)+H*0.04);
+    if(px<0||px>=W||py<0||py>=H)return;
+    const lightness=30+chy/10*35;
+    cx2.fillStyle=`hsl(${115+chy*3},82%,${lightness}%)`;
+    cx2.fillRect(Math.round(px), Math.round(py), 1, 1);
+
+  } else {
+    // Pentagon chaos game — scale 0.382 = 1-1/φ
+    const scale=0.382;
+    const cx0=W/2, cy0=H/2, R=Math.min(W,H)*0.42;
+    const verts=Array.from({length:5},(_,i)=>{
+      const a=i*Math.PI*2/5-Math.PI/2;
+      return [cx0+R*Math.cos(a), cy0+R*Math.sin(a)];
+    });
+    const i=Math.floor(Math.random()*5);
+    chx=chx+(verts[i][0]-chx)*scale;
+    chy=chy+(verts[i][1]-chy)*scale;
+    const hue=i*72+180;
+    cx2.fillStyle=`hsla(${hue},85%,60%,0.9)`;
+    cx2.fillRect(Math.round(chx), Math.round(chy), 1, 1);
+  }
+}
+
+// ════════════════════════════════════════════
+// KOCH SNOWFLAKE
+// ════════════════════════════════════════════
+const kc=document.getElementById('koch-canvas'), kx=kc.getContext('2d');
+function resizeKoch(){ kc.width=kc.offsetWidth; kc.height=kc.offsetHeight; }
+function kochLine(ctx,x1,y1,x2,y2,d){
+  if(d===0){ctx.lineTo(x2,y2);return;}
+  const dx=x2-x1,dy=y2-y1,ax=x1+dx/3,ay=y1+dy/3,bx=x1+2*dx/3,by=y1+2*dy/3;
+  const px=ax+(bx-ax)*0.5+(by-ay)*0.866;
+  const py=ay-(bx-ax)*0.866+(by-ay)*0.5;
+  kochLine(ctx,x1,y1,ax,ay,d-1);kochLine(ctx,ax,ay,px,py,d-1);
+  kochLine(ctx,px,py,bx,by,d-1);kochLine(ctx,bx,by,x2,y2,d-1);
+}
+function renderKoch(iter){
+  const W=kc.width,H=kc.height; kx.clearRect(0,0,W,H);
+  const sz=Math.min(W,H)*0.78, cxk=W/2, cyk=H/2+sz*.12, r=sz/Math.sqrt(3);
+  const p1=[cxk,cyk-r],p2=[cxk+sz/2,cyk+r/2],p3=[cxk-sz/2,cyk+r/2];
+  kx.beginPath(); kx.moveTo(p1[0],p1[1]);
+  kochLine(kx,p1[0],p1[1],p2[0],p2[1],iter);
+  kochLine(kx,p2[0],p2[1],p3[0],p3[1],iter);
+  kochLine(kx,p3[0],p3[1],p1[0],p1[1],iter);
+  kx.closePath();
+  const g=kx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#00e5cc');g.addColorStop(1,'#0097a7');
+  kx.strokeStyle=g; kx.lineWidth=iter<=2?2:iter<=4?1:.5;
+  kx.fillStyle='rgba(0,229,204,.07)'; kx.fill(); kx.stroke();
+  document.getElementById('koch-segments').textContent=(3*Math.pow(4,iter)).toLocaleString();
+}
+let kochTimer=null;
+function animateKoch(){
+  if(kochTimer){clearInterval(kochTimer);kochTimer=null;document.getElementById('koch-anim-btn').textContent='▶ Animează';return;}
+  document.getElementById('koch-anim-btn').textContent='■ Stop';
+  let i=0; const sl=document.getElementById('koch-iter');
+  kochTimer=setInterval(()=>{ if(i>7)i=0; sl.value=i; document.getElementById('koch-iter-val').textContent=i; renderKoch(i); i++; },750);
+}
+document.getElementById('koch-iter').addEventListener('input',function(){ document.getElementById('koch-iter-val').textContent=this.value; renderKoch(parseInt(this.value)); });
+
+// ════════════════════════════════════════════
+// SIERPIŃSKI TRIANGLE
+// ════════════════════════════════════════════
+const sc=document.getElementById('sierpinski-canvas'), sx=sc.getContext('2d');
+function resizeSierp(){ sc.width=sc.offsetWidth; sc.height=sc.offsetHeight; }
+function drawSierp(ctx,x1,y1,x2,y2,x3,y3,d){
+  if(d===0){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.closePath();ctx.fill();return;}
+  const mx12=(x1+x2)/2,my12=(y1+y2)/2,mx23=(x2+x3)/2,my23=(y2+y3)/2,mx13=(x1+x3)/2,my13=(y1+y3)/2;
+  drawSierp(ctx,x1,y1,mx12,my12,mx13,my13,d-1);
+  drawSierp(ctx,mx12,my12,x2,y2,mx23,my23,d-1);
+  drawSierp(ctx,mx13,my13,mx23,my23,x3,y3,d-1);
+}
+function renderSierp(iter){
+  const W=sc.width,H=sc.height; sx.clearRect(0,0,W,H);
+  const sz=Math.min(W,H)*0.85, cxs=W/2, topY=H/2-sz*.48, botY=H/2+sz*.35;
+  const g=sx.createLinearGradient(cxs-sz/2,botY,cxs,topY);
+  g.addColorStop(0,'#ff7043');g.addColorStop(.5,'#ffc107');g.addColorStop(1,'#ffee58');
+  sx.fillStyle=g;
+  drawSierp(sx,cxs,topY,cxs+sz/2,botY,cxs-sz/2,botY,iter);
+  document.getElementById('sierp-triangles').textContent=Math.pow(3,iter).toLocaleString();
+}
+let sierpTimer=null;
+function animateSierpinski(){
+  if(sierpTimer){clearInterval(sierpTimer);sierpTimer=null;document.getElementById('sierp-anim-btn').textContent='▶ Animează';return;}
+  document.getElementById('sierp-anim-btn').textContent='■ Stop';
+  let i=0; const sl=document.getElementById('sierpinski-iter');
+  sierpTimer=setInterval(()=>{ if(i>8)i=0; sl.value=i; document.getElementById('sierp-iter-val').textContent=i; renderSierp(i); i++; },700);
+}
+document.getElementById('sierpinski-iter').addEventListener('input',function(){ document.getElementById('sierp-iter-val').textContent=this.value; renderSierp(parseInt(this.value)); });
+
+// ════════════════════════════════════════════
+// INIT & RESIZE
+// ════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  resizeMand();
+  resizeJulia(); renderJulia();
+  resizeNewton(); // renders when tab is opened
+  resizeChaos();  // renders when tab is opened
+  resizeKoch(); renderKoch(0);
+  resizeSierp(); renderSierp(0);
+  // fill chaos canvas bg
+  cc.width=cc.offsetWidth; cc.height=cc.offsetHeight;
+  cx2.fillStyle='#050510'; cx2.fillRect(0,0,cc.width,cc.height);
+});
+
+window.addEventListener('resize',()=>{
+  resizeMand();
+  if(document.getElementById('pg-julia').classList.contains('active')){ resizeJulia(); renderJulia(); }
+  if(document.getElementById('pg-newton').classList.contains('active')){ resizeNewton(); renderNewton(); }
+  resizeKoch(); renderKoch(parseInt(document.getElementById('koch-iter').value));
+  resizeSierp(); renderSierp(parseInt(document.getElementById('sierpinski-iter').value));
+});
+</script>
+</body>
+</html>
